@@ -1,8 +1,22 @@
 /*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * editor_runner.c - the desktop Editor's owned TikuOS BASIC job.
+ *
+ * editor_runner.c - BASIC jobs for the board editor
+ *
+ * Starts the interpreter for a document, reads its output and releases the job
+ * when it finishes or the editor closes.
+ *
  * SPDX-License-Identifier: Apache-2.0
  */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #if defined(TIKU_BOARD_ESP32_P4X_FUNCTION_EV_BOARD) || SURFACE_APP_JOBS
 #include "tiku_editor_private.h"
 #if SURFACE_APP_JOBS
@@ -12,6 +26,10 @@ _Static_assert(sizeof(((edit_state_t *)0)->child) >= sizeof(tiku_app_basic_job_t
 #else
 #include "editor_basic.h"
 #endif
+
+/*---------------------------------------------------------------------------*/
+/* BOARD INTERPRETER                                                         */
+/*---------------------------------------------------------------------------*/
 
 int tiku_editor_runner_start(edit_state_t *st, const char *file)
 {

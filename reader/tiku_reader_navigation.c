@@ -1,9 +1,27 @@
-/* tiku_reader_navigation.c -- where a link goes and how the window moves:
- * reading a page, the back and forward stacks, Help's link rules and a
- * document window's, and the files each may read.
+/*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * SPDX-License-Identifier: Apache-2.0 */
+ *
+ * tiku_reader_navigation.c - Links and reading history
+ *
+ * Resolves link destinations and tracks page positions for the Back and
+ * Forward commands.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "tiku_reader_private.h"
+
+/*---------------------------------------------------------------------------*/
+/* FORWARD DECLARATIONS                                                      */
+/*---------------------------------------------------------------------------*/
 
 static int name_is_safe(const char *name);
 static void forward_push(tiku_reader_help_window_t *c, const char *page,
@@ -15,6 +33,10 @@ static int document_link(tiku_reader_help_window_t *c, const char *href,
                          char *path, size_t cap, char *anchor, size_t acap);
 static int document_image_path(tiku_reader_help_window_t *c, const char *name,
                                char *out, size_t cap);
+
+/*---------------------------------------------------------------------------*/
+/* LINK TARGETS                                                              */
+/*---------------------------------------------------------------------------*/
 
 /** @brief A name with no way out of the folder it is under. */
 static int name_is_safe(const char *name)
@@ -118,6 +140,10 @@ void tiku_reader_say(tiku_reader_help_window_t *c, const char *what)
 {
     snprintf(c->status, sizeof c->status, "%s", what ? what : "");
 }
+
+/*---------------------------------------------------------------------------*/
+/* PAGE NAVIGATION                                                           */
+/*---------------------------------------------------------------------------*/
 
 tiku_reader_help_where_t tiku_reader_help_window_go(tiku_reader_help_window_t *c,
                                               const char *href)

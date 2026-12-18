@@ -1,21 +1,44 @@
 /*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * swatches.c - display colours from an installed application resource.
+ *
+ * swatches.c - Palette resource example
+ *
+ * Loads colour samples from the application package and displays them in a
+ * window using the board SDK.
+ *
  * SPDX-License-Identifier: Apache-2.0
  */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "tiku_app.h"
 #include "tiku_app_asset.h"
 #include "tiku_gfx.h"
 #include "tiku_ui.h"
 
+/*---------------------------------------------------------------------------*/
+/* STATIC DATA                                                               */
+/*---------------------------------------------------------------------------*/
+
 static const char id[] = "org.tikuos.swatches";
 static struct {
     const tiku_app_services_t *services;
     uint32_t window, color;
-    tiku_surface_t *frame;
+    tiku_surface_t *frame;   /**< Owned by the application on frame-based hosts */
     unsigned selected;
 } view;
 
+/*---------------------------------------------------------------------------*/
+/* PALETTE AND DRAWING                                                       */
+/*---------------------------------------------------------------------------*/
+
+/** @brief Read the selected RGB triplet from the packaged palette. */
 static int palette(void)
 {
     uint8_t colors[6];
@@ -27,6 +50,7 @@ static int palette(void)
     return 0;
 }
 
+/** @brief Fill the window with the selected colour and draw the button. */
 static void paint(void *ctx, uint32_t window, tiku_surface_t *surface)
 {
     (void)ctx;
@@ -35,6 +59,7 @@ static void paint(void *ctx, uint32_t window, tiku_surface_t *surface)
     tiku_ui_button(surface, (tiku_rect_t){8, 8, 110, 28}, "Next colour", 0);
 }
 
+/** @brief Request a host repaint or submit the locally painted frame. */
 static int repaint(void)
 {
     if (!view.frame) {
@@ -46,6 +71,11 @@ static int repaint(void)
                                 view.frame->w, view.frame->h);
 }
 
+/*---------------------------------------------------------------------------*/
+/* WINDOW LIFETIME AND INPUT                                                 */
+/*---------------------------------------------------------------------------*/
+
+/** @brief Release the frame allocated for hosts that accept pixel buffers. */
 static void stop(void *state)
 {
     (void)state;
@@ -53,6 +83,7 @@ static void stop(void *state)
     view.frame = NULL;
 }
 
+/** @brief Open the palette window and return its state on success. */
 static int start(void **state, const tiku_app_services_t *services)
 {
     if (palette()) return -1;
@@ -76,6 +107,7 @@ static int start(void **state, const tiku_app_services_t *services)
     return 0;
 }
 
+/** @brief Select the next colour or handle a change to the window. */
 static int event(void *state, const tiku_event_t *ev)
 {
     (void)state;
@@ -98,6 +130,10 @@ static int event(void *state, const tiku_event_t *ev)
     }
     return 0;
 }
+
+/*---------------------------------------------------------------------------*/
+/* APPLICATION DESCRIPTOR                                                    */
+/*---------------------------------------------------------------------------*/
 
 static const tiku_app_descriptor_t app = {.id=id, .name="Swatches", .start=start, .stop=stop, .event=event};
 const tiku_app_export_t tiku_app_v1 = {TIKU_APP_ABI, sizeof app, &app};

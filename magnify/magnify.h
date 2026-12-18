@@ -1,10 +1,23 @@
 /*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * magnify.h - BeOS-style live screen magnifier application for TikuSurface.
+ *
+ * magnify.h - Magnify application descriptor
+ *
+ * Declares the entry that opens the screen magnifier in the desktop workspace.
+ *
  * SPDX-License-Identifier: Apache-2.0
  */
+
 #ifndef SURFACE_DESKTOP_MAGNIFY_H_
 #define SURFACE_DESKTOP_MAGNIFY_H_
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
 
 #include "tiku_app.h"
 #include <stdint.h>

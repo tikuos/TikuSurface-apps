@@ -1,13 +1,31 @@
-/* tiku_reader_document.h -- a local document read whole and parsed, as
- * Markdown or HTML, into a page whose tables are sized to it.
+/*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * SPDX-License-Identifier: Apache-2.0 */
+ *
+ * tiku_reader_document.h - Reader document storage
+ *
+ * Describes the source buffer and page tables held while a local HTML or
+ * Markdown document is open.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 #ifndef TIKU_READER_DOCUMENT_H_
 #define TIKU_READER_DOCUMENT_H_
 
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "tiku_doc.h"
 
-/* Source and model budgets for the selected application profile. */
+/*---------------------------------------------------------------------------*/
+/* DOCUMENT SIZE LIMITS                                                      */
+/*---------------------------------------------------------------------------*/
+
 #if defined(TIKU_READER_BOARD) && TIKU_READER_BOARD
 #define TIKU_READER_FILE_MAX (128u * 1024u)
 #define TIKU_READER_MEMORY_MAX (512u * 1024u)
@@ -19,6 +37,11 @@
 #endif
 
 #pragma GCC visibility push(hidden)
+
+/*---------------------------------------------------------------------------*/
+/* FUNCTIONS                                                                 */
+/*---------------------------------------------------------------------------*/
+
 /** @brief Whether @p name is Markdown by its suffix, .md or .markdown;
  *         anything else, a generated report among them, is HTML. */
 int tiku_reader_markdown(const char *name);
@@ -42,6 +65,10 @@ void tiku_reader_document_layout(tiku_doc_t **doc, int width);
  *         holding a NUL byte is refused.
  *  @return the text, to free(), or NULL with the reason in *@p why. */
 char *tiku_reader_source(const char *path, const char **why);
+
+/*---------------------------------------------------------------------------*/
+/* TYPES                                                                     */
+/*---------------------------------------------------------------------------*/
 
 /** @brief The allocator the parser and the folder search draw from: the
  *         C library's unless a test substitutes one that fails.  free()

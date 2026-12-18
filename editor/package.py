@@ -1,6 +1,18 @@
 #!/usr/bin/env python3
+#
+# Tiku Operating System v0.06
+# Simple. Persistent. Intelligent.
+# http://tiku-os.org
+#
 # Authors: Ambuj Varshney <ambuj@tiku-os.org>
+#
+# package.py - Editor package builder
+#
+# Combines the board editor and shared Stomme sources and selects the heap
+# reservation for the target SDK.
+#
 # SPDX-License-Identifier: Apache-2.0
+
 """Build the TikuDesktop Editor for a board SDK with the Editor kit and BASIC jobs."""
 import argparse
 from pathlib import Path

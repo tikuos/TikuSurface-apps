@@ -1,13 +1,35 @@
-/* tiku_reader_reading.c -- the reading state behind a page: its text
- * flattened for Find, selection and Copy, a page replaced only once that
- * state fits it, and Find and Copy themselves.
+/*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * SPDX-License-Identifier: Apache-2.0 */
+ *
+ * tiku_reader_reading.c - Page text and reading position
+ *
+ * Builds searchable text from document blocks and maps positions in the text
+ * back to the page.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "tiku_reader_private.h"
+
+/*---------------------------------------------------------------------------*/
+/* FORWARD DECLARATIONS                                                      */
+/*---------------------------------------------------------------------------*/
 
 static int reader_reserve(struct help_reader *r, size_t text, int runs,
                           int blocks);
 static void reader_reveal(tiku_reader_help_window_t *c, int offset);
+
+/*---------------------------------------------------------------------------*/
+/* PAGE STORAGE                                                              */
+/*---------------------------------------------------------------------------*/
 
 /** @brief Make the flattened text, run starts and outline folds at least
  *         the sizes given; the old buffers stay when new ones cannot be

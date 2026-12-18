@@ -1,16 +1,37 @@
-/* tiku_reader_search.c -- folder search on workers, and the outline.
+/*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * SPDX-License-Identifier: Apache-2.0 */
+ *
+ * tiku_reader_search.c - Document outline and folder search
+ *
+ * Builds the heading list for the page. Hosts with worker support can also
+ * queue a search across files in a folder.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "tiku_reader_private.h"
 
 /** @brief A folder search, shared by its jobs on the workers.  Each job
  *         parses its own pages and uses no font or layout state; results
  *         reach the window only through the done callbacks, on the loop. */
+
+/*---------------------------------------------------------------------------*/
+/* PRIVATE TYPES                                                             */
+/*---------------------------------------------------------------------------*/
+
 #if !TIKU_READER_BOARD
 typedef struct reader_search {
     /* The window, read on the loop only; NULL once cancelled or finished. */
     tiku_reader_help_window_t *owner;
-    int refs;                       /* the window's and each queued job's */
+    int refs;   /**< the window's and each queued job's */
     int mode, discovered, nfiles, scanned, nrows, limited;
     size_t bytes;
     char root[TIKU_PATH_MAX], query[TIKU_FIELD_MAX], key[TIKU_WORK_KEY];
@@ -18,15 +39,27 @@ typedef struct reader_search {
     help_row_t rows[HELP_ROWS];
 } reader_search_t;
 
+/*---------------------------------------------------------------------------*/
+/* FORWARD DECLARATIONS                                                      */
+/*---------------------------------------------------------------------------*/
+
 static int search_post(reader_search_t *j);
 
 /** @brief How a search queues work: tiku_work_post unless a test set one. */
 static int (*search_post_fn)(const tiku_work_job_t *job) = tiku_work_post;
 
+/*---------------------------------------------------------------------------*/
+/* SEARCH JOBS                                                               */
+/*---------------------------------------------------------------------------*/
+
 void tiku_reader_test_post(int (*post)(const tiku_work_job_t *job))
 {
     search_post_fn = post ? post : tiku_work_post;
 }
+
+/*---------------------------------------------------------------------------*/
+/* FOLDER SEARCH                                                             */
+/*---------------------------------------------------------------------------*/
 
 /** @brief Drop one reference; the last one frees the search. */
 static void search_unref(reader_search_t *j)

@@ -1,8 +1,22 @@
 /*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * test_magnify.c - host tests for BeOS-style Magnify screen loupe app.
+ *
+ * test_magnify.c - Magnifier host tests
+ *
+ * Supplies screen pixels and checks tracking, zoom, frozen samples and the
+ * colour copied to the clipboard.
+ *
  * SPDX-License-Identifier: Apache-2.0
  */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "magnify.h"
 #include "tiku_gfx.h"
 #include <assert.h>
@@ -10,14 +24,27 @@
 #include <stdlib.h>
 #include <string.h>
 
+/*---------------------------------------------------------------------------*/
+/* CONSTANTS                                                                 */
+/*---------------------------------------------------------------------------*/
+
 #define MOCK_W 320
 #define MOCK_H 240
+
+/*---------------------------------------------------------------------------*/
+/* PRIVATE STATE                                                             */
+/*---------------------------------------------------------------------------*/
 
 static int mock_px = 100;
 static int mock_py = 60;
 static uint32_t mock_seq = 1u;
 static uint32_t mock_xor = 0u;
 
+/*---------------------------------------------------------------------------*/
+/* TEST SUPPORT                                                              */
+/*---------------------------------------------------------------------------*/
+
+/** @brief Supply a repeatable screen colour for the requested position. */
 static uint32_t mock_pixel_at(int x, int y)
 {
     uint32_t r = (uint32_t)(x & 0xff);
@@ -63,6 +90,7 @@ static int sizeable_called, menus_called, redraws;
 static char clip_buf[32];
 static tiku_surface_t *surf;
 
+/** @brief Register the application paint callback with the test host. */
 static uint32_t host_open_drawn(void *ctx, const char *title, int w, int h,
                                 void (*draw)(void *, uint32_t, tiku_surface_t *),
                                 void *app)
@@ -78,6 +106,7 @@ static uint32_t host_open_drawn(void *ctx, const char *title, int w, int h,
     return 1u;
 }
 
+/** @brief Paint the window into the host's test surface. */
 static void host_redraw(void *ctx, uint32_t id)
 {
     (void)ctx;
@@ -86,6 +115,7 @@ static void host_redraw(void *ctx, uint32_t id)
     if (draw_cb && surf) draw_cb(draw_app, id, surf);
 }
 
+/** @brief Handle the application's request for a resizable window. */
 static int host_sizeable(void *ctx, uint32_t id)
 {
     (void)ctx;
@@ -94,6 +124,7 @@ static int host_sizeable(void *ctx, uint32_t id)
     return 1;
 }
 
+/** @brief Receive the menus published for the test window. */
 static int host_menus(void *ctx, uint32_t id, const tiku_menuset_t *set)
 {
     (void)ctx;
@@ -102,6 +133,7 @@ static int host_menus(void *ctx, uint32_t id, const tiku_menuset_t *set)
     return 1;
 }
 
+/** @brief Capture text copied to the host clipboard. */
 static int host_clip_set(void *ctx, const char *text)
 {
     (void)ctx;
@@ -109,6 +141,7 @@ static int host_clip_set(void *ctx, const char *text)
     return 1;
 }
 
+/** @brief Check the hexadecimal colour reported at a sampled position. */
 static void assert_hex_at(void *app, int x, int y)
 {
     char want[12];
@@ -120,6 +153,7 @@ static void assert_hex_at(void *app, int x, int y)
     assert(strcmp(clip_buf, want) == 0);
 }
 
+/** @brief Send a press and release at the requested window position. */
 static void tap(void *app, int x, int y)
 {
     tiku_event_t d = { .type = TIKU_EVENT_POINTER_DOWN, .button = 1, .x = x, .y = y };
@@ -128,6 +162,7 @@ static void tap(void *app, int x, int y)
     assert(surface_magnify_app.event(app, &u) == 0);
 }
 
+/** @brief Move the pointer between two positions while pressed. */
 static void drag(void *app, int x0, int y0, int x1, int y1)
 {
     tiku_event_t d = { .type = TIKU_EVENT_POINTER_DOWN, .button = 1, .x = x0, .y = y0 };
@@ -138,12 +173,17 @@ static void drag(void *app, int x0, int y0, int x1, int y1)
     assert(surface_magnify_app.event(app, &u) == 0);
 }
 
+/** @brief Deliver a key to the application through its event callback. */
 static void press_key(void *app, unsigned key, char ch)
 {
     tiku_event_t e = { .type = TIKU_EVENT_KEY_DOWN, .key = key };
     if (ch) e.text[0] = ch;
     assert(surface_magnify_app.event(app, &e) == 0);
 }
+
+/*---------------------------------------------------------------------------*/
+/* TEST CASES                                                                */
+/*---------------------------------------------------------------------------*/
 
 int main(void)
 {

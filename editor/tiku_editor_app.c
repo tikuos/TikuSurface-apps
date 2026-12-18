@@ -1,12 +1,35 @@
-/* tiku_editor_app.c -- Editor descriptor, launch document and lifecycle.
+/*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * SPDX-License-Identifier: Apache-2.0 */
+ *
+ * tiku_editor_app.c - Editor application and document lifetime
+ *
+ * Opens the initial document and owns the editor windows, document state and
+ * resources associated with the application.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "tiku_editor_private.h"
+
+/*---------------------------------------------------------------------------*/
+/* PRIVATE STATE                                                             */
+/*---------------------------------------------------------------------------*/
 
 static char edit_path[512];
 
-/** Put the view's selection on the desk clipboard, its line breaks as LF
- *  whatever the document uses.  @return 0 when the clipboard took it. */
+/*---------------------------------------------------------------------------*/
+/* CLIPBOARD AND LINKS                                                       */
+/*---------------------------------------------------------------------------*/
+
+/** @brief Copy the selection with LF line breaks. Return zero on success. */
 static int clip_set(void *ctx, const char *text, size_t length)
 {
     edit_state_t *st = ctx;
@@ -24,8 +47,10 @@ static int clip_set(void *ctx, const char *text, size_t length)
     return taken ? 0 : -1;
 }
 
-/** The desk clipboard's text with each CRLF, CR or LF made the document's
- *  line break; NULL when it holds nothing or cannot be copied. */
+/**
+ * @brief Convert clipboard text to the document line ending. Return NULL for
+ *        an empty clipboard or allocation failure.
+ */
 static const char *clip_text(void *ctx, size_t *length)
 {
     edit_state_t *st = ctx;
@@ -56,10 +81,11 @@ static void hotspot(void *ctx, tiku_codeview_t *view, tiku_edit_range_t range,
     tiku_editor_follow(ctx, view, range);
 }
 
-/** A view of the document with the clipboard the services lend; NULL
- *  when none could be made.  Coloured code shows reserved words bold,
- *  remarks italic and jump targets underlined, a Command click on one
- *  going to its line. */
+/**
+ * @brief Create a view that borrows the service clipboard, or return NULL.
+ * Code uses bold keywords, italic remarks and underlined jump targets.
+ * Command-clicking a target moves to its line.
+ */
 static tiku_codeview_t *pane_new(edit_state_t *st)
 {
     tiku_codeview_host_t host = {.ctx = st, .clip_set = clip_set,
@@ -131,10 +157,15 @@ int tiku_editor_split(edit_state_t *st)
     return 0;
 }
 
-/** Start the Editor: make the document and its view, load the
- *  preferences, read the startup document or the launch path, and open
- *  the window, titled with the file's name.  @return 0, or -1 when
- *  something cannot be made or the path does not fit. */
+/*---------------------------------------------------------------------------*/
+/* APPLICATION LIFETIME                                                      */
+/*---------------------------------------------------------------------------*/
+
+/**
+ * @brief Open Editor with the startup document or launch path.
+ * Load preferences before displaying the document in its named window.
+ * @return Zero on success or -1 on setup failure or an overlong path.
+ */
 int
 tiku_editor_start(void **state, const tiku_app_services_t *services)
 {
@@ -242,6 +273,10 @@ tiku_editor_stop(void *state)
         free(st);
     }
 }
+
+/*---------------------------------------------------------------------------*/
+/* APPLICATION DESCRIPTOR                                                    */
+/*---------------------------------------------------------------------------*/
 
 const tiku_app_descriptor_t tiku_edit_app = {
     .id = "org.tikuos.edit",

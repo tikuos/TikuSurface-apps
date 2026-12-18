@@ -1,8 +1,22 @@
 /*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * magnify.c - BeOS-style live screen magnifier loupe for TikuSurface.
+ *
+ * magnify.c - Screen magnifier
+ *
+ * Samples the area around the pointer and draws enlarged pixels. A frozen
+ * sample remains available for colour inspection and copying.
+ *
  * SPDX-License-Identifier: Apache-2.0
  */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "magnify.h"
 #include "tiku_font.h"
 #include "tiku_gfx.h"
@@ -11,6 +25,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+/*---------------------------------------------------------------------------*/
+/* CONSTANTS                                                                 */
+/*---------------------------------------------------------------------------*/
+
 #define MAG_DEF_W        364
 #define MAG_DEF_H        344
 #define MAG_PAD          8
@@ -18,6 +36,10 @@
 #define MAG_INFO_H       44
 #define MAG_POLL_US      80000
 #define MAG_COPY_NOTE_US 1500000
+
+/*---------------------------------------------------------------------------*/
+/* PRIVATE TYPES                                                             */
+/*---------------------------------------------------------------------------*/
 
 enum {
     CMD_ZOOM_IN = 1,
@@ -65,10 +87,10 @@ typedef struct {
 
     int                        screen_w;
     int                        screen_h;
-    int                        cx;          /* center screen X */
-    int                        cy;          /* center screen Y */
-    int                        pick_dx;     /* frozen crosshair offset X */
-    int                        pick_dy;     /* frozen crosshair offset Y */
+    int                        cx;        /**< center screen X */
+    int                        cy;        /**< center screen Y */
+    int                        pick_dx;   /**< frozen crosshair offset X */
+    int                        pick_dy;   /**< frozen crosshair offset Y */
     uint32_t                   seen_seq;
     int64_t                    last_poll_us;
     int64_t                    copy_until_us;

@@ -1,6 +1,18 @@
 #!/usr/bin/env python3
+#
+# Tiku Operating System v0.06
+# Simple. Persistent. Intelligent.
+# http://tiku-os.org
+#
 # Authors: Ambuj Varshney <ambuj@tiku-os.org>
+#
+# package.py - Terminal package builder
+#
+# Selects panel geometry and heap size for the target and compiles Stomme
+# Terminal with the board keyboard and stream service.
+#
 # SPDX-License-Identifier: Apache-2.0
+
 """Package Stomme Terminal for a TikuSurface SDK with the shell stream service."""
 import argparse
 from pathlib import Path

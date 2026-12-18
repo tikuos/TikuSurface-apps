@@ -1,13 +1,35 @@
-/* tiku_reader_view.c -- a viewer window painted: the toolbar, the page and
- * its highlights, the side list; and the reading tools' input and the
- * commands behind them.
+/*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * SPDX-License-Identifier: Apache-2.0 */
+ *
+ * tiku_reader_view.c - Reader window drawing
+ *
+ * Paints the page, navigation controls and panels in the rectangles assigned
+ * by the window layout.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "tiku_reader_private.h"
+
+/*---------------------------------------------------------------------------*/
+/* FORWARD DECLARATIONS                                                      */
+/*---------------------------------------------------------------------------*/
 
 static int reader_offset(tiku_reader_help_window_t *c, int x, int y);
 static void reader_tools_draw(tiku_reader_help_window_t *c, tiku_surface_t *s, help_layout_t l);
 static int reader_row_live(const tiku_reader_help_window_t *c, int row);
+
+/*---------------------------------------------------------------------------*/
+/* DOCUMENT PAINTING                                                         */
+/*---------------------------------------------------------------------------*/
 
 /** @brief The toolbar, the page in its paper, and what the window says. */
 void tiku_reader_draw(tiku_window_t *window, tiku_surface_t *s,

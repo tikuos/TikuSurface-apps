@@ -1,10 +1,24 @@
-/* tiku_reader_window.h -- the viewer window TikuReader, Help and
- * TikuMarker share: a tiku_doc page put on the screen, and where its links
- * go among files, help pages and the desktop's namespace.
+/*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * SPDX-License-Identifier: Apache-2.0 */
+ *
+ * tiku_reader_window.h - Reader window state and entry points
+ *
+ * Defines the state retained between input events, layout and drawing for a
+ * document or help window.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 #ifndef TIKU_READER_WINDOW_H_
 #define TIKU_READER_WINDOW_H_
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
 
 #include "tiku_model.h"
 #include "tiku_doc.h"
@@ -33,13 +47,17 @@
 /** @brief The most memory one document's tables may take. */
 #define TIKU_READER_READER_MEMORY_MAX TIKU_READER_MEMORY_MAX
 
+/*---------------------------------------------------------------------------*/
+/* TYPES                                                                     */
+/*---------------------------------------------------------------------------*/
+
 /** @brief Where a link went. */
 typedef enum {
-    TIKU_READER_HELP_NOWHERE = 0,  /* refused, and the status says why   */
-    TIKU_READER_HELP_ANCHOR,       /* a place in the page now shown      */
-    TIKU_READER_HELP_PAGE,         /* another page: of the help folder,  */
+    TIKU_READER_HELP_NOWHERE = 0,  /**< refused, and the status says why   */
+    TIKU_READER_HELP_ANCHOR,       /**< a place in the page now shown      */
+    TIKU_READER_HELP_PAGE,         /**< another page: of the help folder,  */
                                    /* or a document opened in its place  */
-    TIKU_READER_HELP_NAMESPACE     /* a path, handed to the opener       */
+    TIKU_READER_HELP_NAMESPACE     /**< a path, handed to the opener       */
 } tiku_reader_help_where_t;
 
 /**
@@ -67,11 +85,11 @@ typedef struct {
  *       window uses them.
  */
 typedef struct {
-    const char *name, *icon;        /* window title; status-line icon    */
-    const char *bookmark_env;       /* variable naming the bookmark file */
-    const char *bookmark_file;      /* its name in the settings folder   */
-    const char *welcome_html;       /* shown before a document is open   */
-    const char *help_page;          /* the app's page in Help            */
+    const char *name, *icon;     /**< window title; status-line icon */
+    const char *bookmark_env;    /**< variable naming the bookmark file */
+    const char *bookmark_file;   /**< its name in the settings folder */
+    const char *welcome_html;    /**< shown before a document is open */
+    const char *help_page;       /**< the app's page in Help */
 } tiku_reader_profile_t;
 
 /** @brief A viewer window, Help or a document: its page, history, chrome
@@ -92,15 +110,15 @@ typedef struct {
     tiku_scroll_t     bar;
     tiku_dialog_t     dialog;
     int               focus_link;
-    int               laid_for;         /* the width the page was laid for */
-    int               page_h;           /* and the height it is read in    */
+    int               laid_for;   /**< the width the page was laid for */
+    int               page_h;   /**< and the height it is read in */
     char              root[TIKU_PATH_MAX];
-    char              page[TIKU_PATH_MAX];  /* under the root, or a        */
+    char              page[TIKU_PATH_MAX];     /**< under the root, or a */
                                             /* document's absolute path    */
     char              status[256];
-    char              wanted[TIKU_PATH_MAX];/* the last path handed over    */
-    char              anchor[128];      /* a place to reach once laid out  */
-    int               oversize;        /* the page had more than fitted   */
+    char              wanted[TIKU_PATH_MAX];   /**< the last path handed over */
+    char              anchor[128];   /**< a place to reach once laid out */
+    int               oversize;   /**< the page had more than fitted */
     struct {
         char page[TIKU_PATH_MAX];
         tiku_reader_help_position_t at;
@@ -109,7 +127,7 @@ typedef struct {
     tiku_reader_help_open_fn opener;
     void *opener_ctx;
     struct help_reader *reader;
-    int document_mode;             /* local documents, separate from Help */
+    int document_mode;   /**< local documents, separate from Help */
     const tiku_reader_profile_t *profile;
     void (*choose_file)(void *ctx); /* explicit native Open-file request */
     void *choose_ctx;
@@ -117,6 +135,10 @@ typedef struct {
 
 /** @brief Display name shared by the application descriptor and window. */
 extern const char tiku_reader_product_name[];
+
+/*---------------------------------------------------------------------------*/
+/* FUNCTIONS                                                                 */
+/*---------------------------------------------------------------------------*/
 
 /** @brief Make @p c a TikuReader document window with no file open; its
  *         bookmarks are kept apart from Help's. */
@@ -189,14 +211,12 @@ void tiku_reader_help_window_open_page(tiku_reader_help_window_t *c,
 int tiku_reader_help_window_ready(const tiku_reader_help_window_t *c);
 
 /**
- * @brief Follow @p href from the page now shown.
- *
- * '#name' is a place in this page.  In Help, a plain file name is a page
- * beside it, refused if it climbs out of the help folder; a path beginning
- * '/' or "tiku:" goes to the opener; a web or mail address is refused.  In
- * a document window, a relative or absolute path to a local Markdown or
- * HTML file opens it here; anything else is refused.  A refusal is said in
- * the status line.
+ * @brief Follow @p href and report a refused link in the status line.
+ * A fragment selects a place on the current page. A document window
+ * accepts relative or absolute paths to local Markdown and HTML files.
+ * @note Help resolves file names inside the Help folder. It sends paths
+ *       beginning with '/' or 'tiku:' to the opener and refuses web and
+ *       mail addresses.
  */
 tiku_reader_help_where_t
 tiku_reader_help_window_go(tiku_reader_help_window_t *c, const char *href);

@@ -1,8 +1,22 @@
-/* tiku_reader_window.c -- a viewer window's life: opening it for Help or a
- * document, closing it, reading a local document into it, Reload, the
- * zoom box, generated reports, and TikuReader's own profile.
+/*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * SPDX-License-Identifier: Apache-2.0 */
+ *
+ * tiku_reader_window.c - Reader window lifetime
+ *
+ * Opens the viewer for a document or a help page and releases the resources
+ * associated with the window on close.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "tiku_app_product.h"
 #include "tiku_reader_private.h"
 
@@ -10,6 +24,11 @@ static void reader_title(char *out, size_t cap, const char *title);
 
 #if TIKU_READER_BOARD
 #include "tiku_reader_package_name.h"
+
+/*---------------------------------------------------------------------------*/
+/* CONSTANTS                                                                 */
+/*---------------------------------------------------------------------------*/
+
 #define READER_WELCOME_TITLE "<h1>" TIKU_READER_PACKAGE_NAME "</h1>"
 #else
 #define TIKU_READER_PACKAGE_NAME TIKU_PRODUCT_READER_NAME
@@ -17,6 +36,10 @@ static void reader_title(char *out, size_t cap, const char *title);
 #endif
 
 const char tiku_reader_product_name[] = TIKU_READER_PACKAGE_NAME;
+
+/*---------------------------------------------------------------------------*/
+/* STATIC DATA                                                               */
+/*---------------------------------------------------------------------------*/
 
 /** @brief The product's document reader profile. */
 static const tiku_reader_profile_t reader_profile = {
@@ -45,6 +68,10 @@ static const tiku_reader_profile_t reader_profile = {
         "Scripts, forms and web requests are not run. "
         "Reload reads your latest saved changes.</p>"
 };
+
+/*---------------------------------------------------------------------------*/
+/* WINDOW LIFETIME                                                           */
+/*---------------------------------------------------------------------------*/
 
 /** @brief The window went away, by its close box or by Close: the folder
  *         search stops and nothing points at the window. */

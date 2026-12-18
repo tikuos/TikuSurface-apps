@@ -1,17 +1,43 @@
-/* tiku_editor_view.c -- the Editor's window around the code view: where
- * the panes, toolbar and footer go, the Find and Go to Line window, and
- * painting.
+/*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * SPDX-License-Identifier: Apache-2.0 */
+ *
+ * tiku_editor_view.c - Editor window layout and drawing
+ *
+ * Divides the window between the code view, controls and output pane. The
+ * input handlers use the same geometry for hit testing.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "tiku_editor_private.h"
 #include "tiku_host.h"
 #include <strings.h>
 
+/*---------------------------------------------------------------------------*/
+/* CONSTANTS                                                                 */
+/*---------------------------------------------------------------------------*/
+
 /* The outline live search draws round each match. */
 #define MATCH_OUTLINE TIKU_RGB(175, 125, 20)
 
+/*---------------------------------------------------------------------------*/
+/* FORWARD DECLARATIONS                                                      */
+/*---------------------------------------------------------------------------*/
+
 static int out_pane_h(const edit_state_t *st);
 static void toolbar_paint(edit_state_t *st);
+
+/*---------------------------------------------------------------------------*/
+/* CARET AND PANE GEOMETRY                                                   */
+/*---------------------------------------------------------------------------*/
 
 int tiku_editor_caret_active(const edit_state_t *st)
 {
@@ -123,10 +149,15 @@ tiku_rect_t tiku_editor_page(const edit_state_t *st)
     return (tiku_rect_t){(int)x, box.y + 3, st->w - (int)x - 16, box.h - 3};
 }
 
-/** Hand each pane its box, the View menu's options, the document's
- *  language, colours and line break, and whether it has the keys.  JSON
- *  is coloured and folded when chosen, or under Automatic for a name
- *  ending ".json" in any case. */
+/*---------------------------------------------------------------------------*/
+/* PANE SETTINGS                                                             */
+/*---------------------------------------------------------------------------*/
+
+/**
+ * @brief Apply layout, focus, line breaks and display settings to each pane.
+ * Automatic language selection enables JSON colouring and folding for
+ * a .json extension in any letter case.
+ */
 void tiku_editor_view_sync(edit_state_t *st)
 {
     const char *ext = strrchr(st->path, '.');
@@ -168,6 +199,10 @@ void tiku_editor_reveal(edit_state_t *st)
     tiku_editor_view_sync(st);
     tiku_codeview_reveal(st->view);
 }
+
+/*---------------------------------------------------------------------------*/
+/* TOOLBAR                                                                   */
+/*---------------------------------------------------------------------------*/
 
 /** The rectangle of toolbar tool @p i: New, Open, Save, Undo, Redo and
  *  Find, left to right. */
@@ -319,10 +354,11 @@ static void draw_scroll(edit_state_t *st, tiku_scroll_t *bar, tiku_rect_t r, int
     }
 }
 
-/** The panes, each with its vertical scrollbar beside it, and while split
- *  the divider between them; the horizontal scrollbar follows the pane
- *  with the keys, an arrow stepping one character of that pane's face as
- *  zoomed. */
+/**
+ * @brief Draw the panes, their vertical scrollbars and the split divider.
+ * The horizontal scrollbar follows the focused pane. Its arrows move
+ * one character at the current zoom.
+ */
 static void paint_panes(edit_state_t *st)
 {
     int64_t total, shown, at;
@@ -351,10 +387,15 @@ static void paint_panes(edit_state_t *st)
     tiku_scroll_to(&st->horizontal, at > INT_MAX ? INT_MAX : (int)at);
 }
 
-/** Paint the document window and the Find window.  The panes' changes
- *  up to this frame are taken in here, so the tick repaints only for
- *  later ones; document and command changes among them leave the menus
- *  due for publishing. */
+/*---------------------------------------------------------------------------*/
+/* WINDOW PAINTING                                                           */
+/*---------------------------------------------------------------------------*/
+
+/**
+ * @brief Paint the document and Find windows and consume pending pane changes.
+ * Later changes trigger a repaint on the next tick. Document and command
+ * changes also require a menu update.
+ */
 void tiku_editor_paint(edit_state_t *st)
 {
     int editing = !st->ask.open && !st->context_open;

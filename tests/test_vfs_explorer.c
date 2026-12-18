@@ -1,9 +1,22 @@
 /*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * test_vfs_explorer.c - host tests for VFS Explorer navigation, read policy
- * and value writes with keyboard focus.
+ *
+ * test_vfs_explorer.c - VFS Explorer host tests
+ *
+ * Supplies a directory tree and file operations to check navigation, read
+ * policy, controls and edits.
+ *
  * SPDX-License-Identifier: Apache-2.0
  */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "vfs_explorer.h"
 #include "tiku_gfx.h"
 #include "tiku_msg.h"
@@ -67,6 +80,7 @@ typedef struct {
 
 static mock_dir_t mdirs[4];
 
+/** @brief Resolve the requested path against the simulated VFS. */
 int tiku_posix_open(const char *path, int flags)
 {
     int acc = flags & O_ACCMODE;
@@ -115,6 +129,7 @@ int tiku_posix_open(const char *path, int flags)
     return slot + 3;
 }
 
+/** @brief Read the fixture value and record accesses to sensitive nodes. */
 ssize_t tiku_posix_read(int fd, void *buf, size_t n)
 {
     int i = fd - 3;
@@ -130,6 +145,7 @@ ssize_t tiku_posix_read(int fd, void *buf, size_t n)
     return (ssize_t)take;
 }
 
+/** @brief Record a write to a node in the simulated VFS. */
 ssize_t tiku_posix_write(int fd, const void *buf, size_t n)
 {
     int i = fd - 3;
@@ -185,6 +201,7 @@ ssize_t tiku_posix_write(int fd, const void *buf, size_t n)
     return -1;
 }
 
+/** @brief Close a simulated file descriptor. */
 int tiku_posix_close(int fd)
 {
     int i = fd - 3;
@@ -193,6 +210,7 @@ int tiku_posix_close(int fd)
     return 0;
 }
 
+/** @brief Open a directory in the test namespace. */
 DIR *tiku_posix_opendir(const char *path)
 {
     for (int i = 0; i < 4; i++) {
@@ -206,6 +224,7 @@ DIR *tiku_posix_opendir(const char *path)
     return NULL;
 }
 
+/** @brief Return the next entry in the simulated directory. */
 struct dirent *tiku_posix_readdir(DIR *dir)
 {
     mock_dir_t *d = (mock_dir_t *)dir;
@@ -220,6 +239,7 @@ struct dirent *tiku_posix_readdir(DIR *dir)
     return NULL;
 }
 
+/** @brief Release the simulated directory stream. */
 int tiku_posix_closedir(DIR *dir)
 {
     mock_dir_t *d = (mock_dir_t *)dir;
@@ -228,6 +248,7 @@ int tiku_posix_closedir(DIR *dir)
     return 0;
 }
 
+/** @brief Supply metadata for the requested fixture path. */
 int tiku_posix_stat(const char *path, struct stat *st)
 {
     memset(st, 0, sizeof *st);
@@ -250,6 +271,7 @@ static int sizeable_called, menus_called, redraws;
 static int text_focus_state, text_focus_events;
 static tiku_surface_t *surf;
 
+/** @brief Register the application paint callback with the test host. */
 static uint32_t host_open_drawn(void *ctx, const char *title, int w, int h,
                                 void (*draw)(void *, uint32_t, tiku_surface_t *),
                                 void *app)
@@ -265,6 +287,7 @@ static uint32_t host_open_drawn(void *ctx, const char *title, int w, int h,
     return 1u;
 }
 
+/** @brief Paint the window into the host's test surface. */
 static void host_redraw(void *ctx, uint32_t id)
 {
     (void)ctx;
@@ -273,6 +296,7 @@ static void host_redraw(void *ctx, uint32_t id)
     if (draw_cb && surf) draw_cb(draw_app, id, surf);
 }
 
+/** @brief Handle the application's request for a resizable window. */
 static int host_sizeable(void *ctx, uint32_t id)
 {
     (void)ctx;
@@ -281,6 +305,7 @@ static int host_sizeable(void *ctx, uint32_t id)
     return 1;
 }
 
+/** @brief Receive the menus published for the test window. */
 static int host_menus(void *ctx, uint32_t id, const tiku_menuset_t *set)
 {
     (void)ctx;
@@ -289,6 +314,7 @@ static int host_menus(void *ctx, uint32_t id, const tiku_menuset_t *set)
     return 1;
 }
 
+/** @brief Capture a message sent by the file browser. */
 static int host_send_message(void *ctx, const tiku_msg_t *m)
 {
     (void)ctx;
@@ -303,6 +329,7 @@ static int host_send_message(void *ctx, const tiku_msg_t *m)
     return 0;
 }
 
+/** @brief Send a press and release at the requested window position. */
 static void tap(void *app, int x, int y)
 {
     tiku_event_t d = { .type = TIKU_EVENT_POINTER_DOWN, .button = 1, .x = x, .y = y };
@@ -311,6 +338,7 @@ static void tap(void *app, int x, int y)
     assert(surface_vfs_explorer_app.event(app, &u) == 0);
 }
 
+/** @brief Move the pointer between two positions while pressed. */
 static void drag(void *app, int x0, int y0, int x1, int y1)
 {
     tiku_event_t d = { .type = TIKU_EVENT_POINTER_DOWN, .button = 1, .x = x0, .y = y0 };
@@ -321,12 +349,17 @@ static void drag(void *app, int x0, int y0, int x1, int y1)
     assert(surface_vfs_explorer_app.event(app, &u) == 0);
 }
 
+/** @brief Deliver a key to the application through its event callback. */
 static void press_key(void *app, unsigned key, char ch)
 {
     tiku_event_t e = { .type = TIKU_EVENT_KEY_DOWN, .key = key };
     if (ch) e.text[0] = ch;
     assert(surface_vfs_explorer_app.event(app, &e) == 0);
 }
+
+/*---------------------------------------------------------------------------*/
+/* TEST CASES                                                                */
+/*---------------------------------------------------------------------------*/
 
 int main(void)
 {
@@ -352,8 +385,7 @@ int main(void)
     surface_vfs_explorer_app.tick(app, 1000000);
     assert(secret_reads == 0 && random_reads == 0);
 
-    /* Expand All (menu command 4), verify /sys/wifi/pass is NOT passively read,
-     * and /dev/random is NOT passively read until explicit Read Now tap. */
+    /* Expand All leaves /sys/wifi/pass and /dev/random unread. */
     assert(surface_vfs_explorer_app.pick(app, 1, 4) == 0);
     /* Walk through every node using Down key; secret & consumes stay unread. */
     for (int i = 0; i < 16; i++) {
@@ -456,7 +488,7 @@ int main(void)
 
     /* Drag horizontal splitter down by 60px -> Read Now shifts down by 60px. */
     drag(app, detail_x + 100, hsplit_y + 6, detail_x + 100, hsplit_y + 66);
-    /* Tapping old Read Now Y hits Descriptor card, NOT Read Now. */
+    /* This position falls inside the Descriptor card above Read Now. */
     tap(app, win_w - 8 - 40, read_y);
     assert(random_reads == 1);
     /* Tapping moved Read Now Y triggers a fresh sample. */

@@ -1,8 +1,22 @@
 /*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * calculator.c - Basic and Scientific Calculator application for TikuSurface.
+ *
+ * calculator.c - Calculator input, evaluation and display
+ *
+ * Evaluates expressions entered at the keypad or keyboard. The basic and
+ * scientific layouts share the display, memory and clipboard commands.
+ *
  * SPDX-License-Identifier: Apache-2.0
  */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "calculator.h"
 #include "tiku_font.h"
 #include "tiku_gfx.h"
@@ -12,6 +26,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+/*---------------------------------------------------------------------------*/
+/* CONSTANTS                                                                 */
+/*---------------------------------------------------------------------------*/
 
 #define CALC_BASIC_W     324
 #define CALC_BASIC_H     416
@@ -34,6 +52,10 @@
 
 #define CALC_PI          3.14159265358979323846
 #define CALC_E           2.71828182845904523536
+
+/*---------------------------------------------------------------------------*/
+/* PRIVATE TYPES                                                             */
+/*---------------------------------------------------------------------------*/
 
 enum {
     CMD_MODE_BASIC = 1,
@@ -129,7 +151,7 @@ typedef struct {
 
     char                       entry[CALC_ENTRY_MAX];
     char                       expr[CALC_EXPR_MAX];
-    char                       entry_tag[32];  /* symbolic label e.g. "sin(30)" */
+    char                       entry_tag[32];   /**< symbolic label e.g. "sin(30)" */
     int                        fresh;
     int                        has_entry;
     int                        just_eval;
@@ -143,8 +165,12 @@ typedef struct {
 
     int                        press_row;
     int                        press_col;
-    int                        press_top;      /* 1 basic, 2 sci, 3 copy */
+    int                        press_top;   /**< 1 basic, 2 sci, 3 copy */
 } calc_state_t;
+
+/*---------------------------------------------------------------------------*/
+/* STATIC DATA                                                               */
+/*---------------------------------------------------------------------------*/
 
 /* 4-column scientific pad (columns 0..3 when scientific mode is enabled). */
 static const calc_slot_t sci_slots[CALC_ROWS][4] = {

@@ -1,12 +1,34 @@
-/* tiku_reader_images.c -- local and embedded PNG image resources: sizes read from the
- * file's header, their pixels decoded when drawn, within a budget that lets
- * go of the least recently drawn.
+/*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * SPDX-License-Identifier: Apache-2.0 */
+ *
+ * tiku_reader_images.c - PNG resources in documents
+ *
+ * Reads image dimensions for page layout and decodes local or embedded image
+ * data for drawing.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "tiku_reader_private.h"
+
+/*---------------------------------------------------------------------------*/
+/* FORWARD DECLARATIONS                                                      */
+/*---------------------------------------------------------------------------*/
 
 static int reader_image_allowed(const char *path, int *wide, int *high);
 static int reader_image_index(tiku_reader_help_window_t *c, const char *src);
+
+/*---------------------------------------------------------------------------*/
+/* IMAGE SOURCES                                                             */
+/*---------------------------------------------------------------------------*/
 
 /** @brief Whether @p path is a PNG, BMP or JPEG of at most 4 MiB whose
  *         header gives a size within 2048 by 2048 and one megapixel; the

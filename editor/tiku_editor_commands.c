@@ -1,25 +1,48 @@
-/* tiku_editor_commands.c -- the Editor's commands and menus: Find and
- * Replace, the clipboard, the Language and Text menus, and New, Open,
- * Revert and Close, which wait on the unsaved-changes question.
+/*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * SPDX-License-Identifier: Apache-2.0 */
+ *
+ * tiku_editor_commands.c - Editor menus and document commands
+ *
+ * Dispatches menu picks, including clipboard operations, search, replacement
+ * and changes to the language and text settings.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "tiku_editor_private.h"
+
+/*---------------------------------------------------------------------------*/
+/* FORWARD DECLARATIONS                                                      */
+/*---------------------------------------------------------------------------*/
 
 static tiku_edit_query_t query(const edit_state_t *st);
 static int count_crlf(void *ctx, const char *bytes, size_t n);
 static void clipboard_command(edit_state_t *st, int command);
 
+/*---------------------------------------------------------------------------*/
+/* DOCUMENT CHANGES                                                          */
+/*---------------------------------------------------------------------------*/
+
 /** Whether the text differs from what was last loaded or saved. */
 int tiku_editor_modified(const edit_state_t *st)
 { return tiku_editdoc_modified(st->doc); }
 
-/** Note a successful edit: clear the footer message and drop the actions
- *  that waited on the text before it, the pending command and an Open
- *  that Discard allowed. */
+/**
+ * @brief Clear the footer and invalidate pending actions on the previous
+ *        text.
+ */
 void tiku_editor_edited(edit_state_t *st)
 { st->note[0] = 0; st->pending = 0; st->allow_open = 0; }
 
-/** Say why an edit changed nothing. */
+/** @brief Show the reason for a rejected edit in the footer. */
 void tiku_editor_refused(edit_state_t *st, tiku_edit_status_t status)
 {
     snprintf(st->note, sizeof st->note, "%s", status == TIKU_EDIT_LIMIT
@@ -53,6 +76,10 @@ static tiku_edit_query_t query(const edit_state_t *st)
         (st->regex ? TIKU_EDIT_REGEX : 0u)};
     return q;
 }
+
+/*---------------------------------------------------------------------------*/
+/* FIND AND REPLACE                                                          */
+/*---------------------------------------------------------------------------*/
 
 /** Select the next match, or with @p backward the previous one, wrapping
  *  once through the document. */
@@ -116,6 +143,10 @@ void tiku_editor_replace_all(edit_state_t *st)
     snprintf(st->note, sizeof st->note, "%zu replacements. Undo restores the original text.",
              found.replaced);
 }
+
+/*---------------------------------------------------------------------------*/
+/* FILE OPERATIONS                                                           */
+/*---------------------------------------------------------------------------*/
 
 /** Ask the desktop's file panel for a file to open, or with @p saving for
  *  a name to save as, starting in the document's folder; with no panel
@@ -456,6 +487,10 @@ static void language_choice(edit_state_t *st, int mode)
              : TIKU_SYNTAX_NONE;
 }
 
+/*---------------------------------------------------------------------------*/
+/* MENU COMMANDS                                                             */
+/*---------------------------------------------------------------------------*/
+
 /** Run menu command @p command, picked in @p window or sent by a key.
  *  With a Find window field focused, the editing commands go to the
  *  field.  @return 1 when the window is to close. */
@@ -582,6 +617,10 @@ int tiku_editor_pick(void *state, uint32_t window, int command)
     }
     tiku_editor_reveal(st); tiku_editor_publish(st); tiku_editor_paint(st); return 0;
 }
+
+/*---------------------------------------------------------------------------*/
+/* FILE PANEL RESULTS                                                        */
+/*---------------------------------------------------------------------------*/
 
 /** Take the file panel's answer: save to the path, then run a pending
  *  command; or open the path, unless the document holds unsaved edits

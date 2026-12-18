@@ -1,9 +1,24 @@
-/* tiku_editor_private.h -- the Editor family's shared state, sizes,
- * command ids and internal functions.
+/*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * SPDX-License-Identifier: Apache-2.0 */
+ *
+ * tiku_editor_private.h - Editor state and internal interfaces
+ *
+ * Defines the document and window state shared by the command, input, drawing
+ * and interpreter code.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 #ifndef TIKU_EDITOR_PRIVATE_H_
 #define TIKU_EDITOR_PRIVATE_H_
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
 
 #include <errno.h>
 #include <fcntl.h>
@@ -34,8 +49,12 @@
 
 #include <limits.h>
 
-#define EDIT_W      560         /**< the window's opening width */
-#define EDIT_H      400         /**< and height */
+/*---------------------------------------------------------------------------*/
+/* CONSTANTS AND MACROS                                                      */
+/*---------------------------------------------------------------------------*/
+
+#define EDIT_W      560         /**< opening width in pixels */
+#define EDIT_H      400         /**< opening height in pixels */
 #define STRIP_H     20          /**< not used */
 #define MARGIN      6           /**< not used */
 
@@ -47,6 +66,11 @@
 #define CMD_OPEN   5
 #define CMD_SAVEAS 6
 #define CMD_RUN    7
+
+/*---------------------------------------------------------------------------*/
+/* TYPES                                                                     */
+/*---------------------------------------------------------------------------*/
+
 enum { CMD_NEW = 8, CMD_UNDO, CMD_REDO, CMD_CUT, CMD_COPY, CMD_PASTE,
        CMD_ALL, CMD_FIND, CMD_NEXT, CMD_PREV, CMD_REPLACE, CMD_GOTO,
        CMD_NUMBERS, CMD_REPLACE_ALL, CMD_INVISIBLES, CMD_INDENT,
@@ -77,12 +101,12 @@ typedef struct {
     int numbers, wrap, guides, ruler;       /**< View switches           */
     int invisibles, caret_line, block_caret;    /**< View switches       */
 } editor_preferences_t;
-#define EDIT_SEARCH_MAX 1000    /* matches live search marks at most */
-#define EDIT_SEARCH_KIND 7      /* the indicator kind that marks them */
-#define EDIT_ZOOM_MIN (-2)      /* the least zoom the code view takes */
-#define EDIT_ZOOM_MAX 4         /* and the most                       */
-#define EDIT_PREF_W 560         /**< the Preferences window's width */
-#define EDIT_PREF_H 438         /**< and height */
+#define EDIT_SEARCH_MAX 1000    /**< maximum highlighted matches */
+#define EDIT_SEARCH_KIND 7      /**< indicator for search matches */
+#define EDIT_ZOOM_MIN (-2)      /**< minimum code zoom */
+#define EDIT_ZOOM_MAX 4         /**< maximum code zoom */
+#define EDIT_PREF_W 560         /**< Preferences window width in pixels */
+#define EDIT_PREF_H 438         /**< Preferences window height in pixels */
 
 /** @brief The Editor's state: the document, its panes, the window, the
  *         Find and Preferences windows, and a run. */
@@ -200,7 +224,7 @@ typedef struct {
 #define EDIT_SPLIT_GAP 6
 #define EDIT_PANE_MIN 40
 #define SEARCH_W 480                    /**< the Find window's width */
-#define SEARCH_H 196                    /**< and height */
+#define SEARCH_H 196                    /**< Find window height in pixels */
 
 /** @brief The Editor's descriptor. */
 extern const tiku_app_descriptor_t tiku_edit_app;
@@ -208,30 +232,49 @@ extern const tiku_app_descriptor_t tiku_edit_app;
 
 #pragma GCC visibility push(hidden)
 
+/*---------------------------------------------------------------------------*/
+/* FUNCTIONS                                                                 */
+/*---------------------------------------------------------------------------*/
+
 int tiku_editor_startup_path(const char *path);
 
-/* App. */
+/*---------------------------------------------------------------------------*/
+/* APPLICATION                                                               */
+/*---------------------------------------------------------------------------*/
+
 int tiku_editor_start(void **state, const tiku_app_services_t *services);
 void tiku_editor_stop(void *state);
 int tiku_editor_split(edit_state_t *st);
 
-/* Run. */
+/*---------------------------------------------------------------------------*/
+/* BASIC JOBS                                                                */
+/*---------------------------------------------------------------------------*/
+
+/** @brief Return 1 if the interpreter accepts the saved program. */
 int tiku_editor_runner_start(edit_state_t *st, const char *file);
+/** @brief Read up to cap bytes of output without waiting for completion. */
 ssize_t tiku_editor_runner_read(edit_state_t *st, char *out, size_t cap);
+/** @brief Return 0 while running, 1 on success or -1 on failure. */
 int tiku_editor_runner_result(edit_state_t *st);
+/** @brief Stop the editor job and release its output resources. */
 void tiku_editor_runner_close(edit_state_t *st);
 void tiku_editor_run_program(edit_state_t *st);
 void tiku_editor_tick(void *state, int64_t now_us);
 
+/*---------------------------------------------------------------------------*/
+/* FILE OPERATIONS                                                           */
+/*---------------------------------------------------------------------------*/
 
-/* File. */
 int tiku_editor_read_document(edit_state_t *st, const char *path);
 void tiku_editor_load(edit_state_t *st);
 int tiku_editor_write_document(edit_state_t *st, FILE *f);
 int tiku_editor_save_document(edit_state_t *st, const char *path);
 int tiku_editor_save(edit_state_t *st);
 
-/* View. */
+/*---------------------------------------------------------------------------*/
+/* DRAWING                                                                   */
+/*---------------------------------------------------------------------------*/
+
 tiku_rect_t tiku_editor_view_box(const edit_state_t *st);
 tiku_rect_t tiku_editor_pane_box(const edit_state_t *st, int pane);
 tiku_rect_t tiku_editor_divider(const edit_state_t *st);
@@ -276,7 +319,10 @@ int tiku_editor_preferences_event(edit_state_t *st,
 void tiku_editor_context_open(edit_state_t *st, int x, int y);
 int tiku_editor_context_event(edit_state_t *st, const tiku_event_t *event);
 
-/* Commands. */
+/*---------------------------------------------------------------------------*/
+/* COMMANDS                                                                  */
+/*---------------------------------------------------------------------------*/
+
 int tiku_editor_modified(const edit_state_t *st);
 void tiku_editor_edited(edit_state_t *st);
 void tiku_editor_refused(edit_state_t *st, tiku_edit_status_t status);
@@ -291,7 +337,11 @@ void tiku_editor_publish(edit_state_t *st);
 int tiku_editor_pick(void *state, uint32_t window, int command);
 void tiku_editor_picked(void *state, uint32_t window, const char *path);
 
-/* Input. */
+/*---------------------------------------------------------------------------*/
+/* INPUT EVENTS                                                              */
+/*---------------------------------------------------------------------------*/
+
+/** @brief Deliver an event to the document window and return 1 to close it. */
 int tiku_editor_event(void *state, const tiku_event_t *e);
 int tiku_editor_event_in(void *state, uint32_t window, const tiku_event_t *e);
 void tiku_editor_closed(void *state, uint32_t window);

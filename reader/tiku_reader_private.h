@@ -1,10 +1,24 @@
-/* tiku_reader_private.h -- the viewer family's own declarations: the
- * window's control ids, its layout, the reading state behind the page, and
- * the calls the family's files make to one another.
+/*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * SPDX-License-Identifier: Apache-2.0 */
+ *
+ * tiku_reader_private.h - Internal Reader interfaces
+ *
+ * Shares viewer state and declarations between document loading, navigation,
+ * input and drawing.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 #ifndef TIKU_READER_PRIVATE_H_
 #define TIKU_READER_PRIVATE_H_
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
 
 #include "tiku_reader_window.h"
 #include "tiku_reader_document.h"
@@ -38,6 +52,10 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <fcntl.h>
+
+/*---------------------------------------------------------------------------*/
+/* TYPES                                                                     */
+/*---------------------------------------------------------------------------*/
 
 enum { HELP_BACK = 1, HELP_FORWARD, HELP_HOME, HELP_DONE, HELP_PAGE,
        HELP_FIND, HELP_PREV, HELP_NEXT, HELP_SEARCH, HELP_COPY, HELP_CODE,
@@ -144,8 +162,10 @@ struct help_reader {
 
 #pragma GCC visibility push(hidden)
 
+/*---------------------------------------------------------------------------*/
+/* LAYOUT                                                                    */
+/*---------------------------------------------------------------------------*/
 
-/* Layout. */
 help_layout_t tiku_reader_layout(tiku_reader_help_window_t *owner, tiku_rect_t c);
 void tiku_reader_settle(tiku_reader_help_window_t *c);
 void tiku_reader_refit(tiku_reader_help_window_t *c, help_layout_t l);
@@ -155,7 +175,10 @@ int tiku_reader_font_begin(tiku_reader_help_window_t *c);
 void tiku_reader_font_end(int previous);
 int tiku_reader_typography(tiku_reader_help_window_t *c, int command);
 
-/* Navigation. */
+/*---------------------------------------------------------------------------*/
+/* NAVIGATION                                                                */
+/*---------------------------------------------------------------------------*/
+
 int tiku_reader_page_read(tiku_reader_help_window_t *c, const char *name);
 void tiku_reader_back_push(tiku_reader_help_window_t *c, const char *page, tiku_reader_help_position_t at);
 void tiku_reader_say(tiku_reader_help_window_t *c, const char *what);
@@ -163,18 +186,27 @@ int tiku_reader_document_path(const char *name, char *out, size_t cap);
 int tiku_reader_realpath(const char *path, char *out, size_t cap);
 int tiku_reader_path(tiku_reader_help_window_t *c, const char *name, char *out, size_t cap);
 
-/* Events. */
+/*---------------------------------------------------------------------------*/
+/* EVENTS                                                                    */
+/*---------------------------------------------------------------------------*/
+
 void tiku_reader_document_menu_pick(tiku_window_t *w, int command, void *ctx);
 void tiku_reader_document_menus(tiku_reader_help_window_t *c);
 int tiku_reader_window_event(tiku_window_t *window, const tiku_event_t *ev, void *ctx);
 
-/* View. */
+/*---------------------------------------------------------------------------*/
+/* DRAWING                                                                   */
+/*---------------------------------------------------------------------------*/
+
 void tiku_reader_draw(tiku_window_t *window, tiku_surface_t *s, tiku_rect_t content, void *ctx);
 void tiku_reader_side_open(tiku_reader_help_window_t *c);
 int tiku_reader_action(tiku_reader_help_window_t *c, int command);
 int tiku_reader_tools_event(tiku_reader_help_window_t *c, const tiku_event_t *ev, help_layout_t l);
 
-/* Browser. */
+/*---------------------------------------------------------------------------*/
+/* BROWSER                                                                   */
+/*---------------------------------------------------------------------------*/
+
 void tiku_reader_document_button(tiku_reader_help_window_t *c, tiku_surface_t *s, tiku_rect_t box, const char *label, int id, unsigned flags);
 const char *tiku_reader_document_caption(tiku_reader_help_window_t *c);
 void tiku_reader_document_tip(tiku_reader_help_window_t *c, tiku_surface_t *s, tiku_rect_t content);
@@ -185,15 +217,24 @@ int tiku_reader_document_action(tiku_reader_help_window_t *c, int id);
 void tiku_reader_document_chrome(tiku_reader_help_window_t *c, tiku_surface_t *s, help_layout_t l);
 int tiku_reader_document_event(tiku_reader_help_window_t *c, const tiku_event_t *ev, help_layout_t l);
 
-/* Images. */
+/*---------------------------------------------------------------------------*/
+/* IMAGES                                                                    */
+/*---------------------------------------------------------------------------*/
+
 int tiku_reader_image_size(void *ctx, const char *src, int *w, int *h);
 void tiku_reader_image_draw(void *ctx, const char *src, tiku_rect_t where);
 
-/* Bookmarks. */
+/*---------------------------------------------------------------------------*/
+/* BOOKMARKS                                                                 */
+/*---------------------------------------------------------------------------*/
+
 void tiku_reader_bookmarks_load(tiku_reader_help_window_t *c);
 void tiku_reader_bookmark(tiku_reader_help_window_t *c);
 
-/* Reading. */
+/*---------------------------------------------------------------------------*/
+/* READING                                                                   */
+/*---------------------------------------------------------------------------*/
+
 int tiku_reader_replace(tiku_reader_help_window_t *c, const char *name, const char *source);
 tiku_reader_help_position_t tiku_reader_position(tiku_reader_help_window_t *c);
 void tiku_reader_init(tiku_reader_help_window_t *c);
@@ -202,7 +243,10 @@ int tiku_reader_text(const tiku_doc_t *d, char *out, size_t cap, int *starts);
 void tiku_reader_loaded(tiku_reader_help_window_t *c);
 int tiku_reader_match(const char *text, const char *query);
 
-/* Search. */
+/*---------------------------------------------------------------------------*/
+/* SEARCH                                                                    */
+/*---------------------------------------------------------------------------*/
+
 void tiku_reader_search(tiku_reader_help_window_t *c);
 void tiku_reader_search_cancel(tiku_reader_help_window_t *c);
 void tiku_reader_search_results(tiku_reader_help_window_t *c);

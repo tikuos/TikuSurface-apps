@@ -1,8 +1,22 @@
 /*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * vfs_explorer.c - interactive VFS tree browser, inspector and value editor.
+ *
+ * vfs_explorer.c - VFS Explorer
+ *
+ * Builds a tree of virtual files from the manifest and directory entries.
+ * Displays node properties and provides controls for writable values.
+ *
  * SPDX-License-Identifier: Apache-2.0
  */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "vfs_explorer.h"
 #include "tiku_field.h"
 #include "tiku_field_event.h"
@@ -28,6 +42,10 @@
 #include <string.h>
 #include <sys/stat.h>
 
+/*---------------------------------------------------------------------------*/
+/* CONSTANTS                                                                 */
+/*---------------------------------------------------------------------------*/
+
 #define EXPLORER_W       740
 #define EXPLORER_H       440
 #define PAD              8
@@ -52,6 +70,10 @@
 
 #define VFS_PERM_R       0x01u
 #define VFS_PERM_W       0x02u
+
+/*---------------------------------------------------------------------------*/
+/* PRIVATE TYPES                                                             */
+/*---------------------------------------------------------------------------*/
 
 enum {
     CMD_REFRESH = 1,
@@ -142,7 +164,7 @@ typedef struct {
     int                        writable_count;
     int                        visible[VFS_MAX_NODES];
     int                        visible_count;
-    int                        selected;       /* index in nodes[], or -1 */
+    int                        selected;   /**< index in nodes[], or -1 */
 
     int                        writable_only;
     int                        live_mode;
@@ -183,7 +205,7 @@ typedef struct {
     int                        editing;
 
     char                       status_msg[128];
-    int                        status_kind;    /* 0 info, 1 ok, -1 err */
+    int                        status_kind;   /**< 0 info, 1 ok, -1 err */
 
     int                        crumb_count;
     char                       crumb_paths[VFS_CRUMB_MAX][VFS_PATH_MAX];

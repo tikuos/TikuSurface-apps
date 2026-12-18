@@ -1,7 +1,22 @@
-/* tiku_reader_app_host.c -- the application calls TikuReader, Help and
- * TikuMarker share, around one viewer window.
+/*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * SPDX-License-Identifier: Apache-2.0 */
+ *
+ * tiku_reader_app_host.c - Reader window and application callbacks
+ *
+ * Connects the viewer to host services for opening documents, painting the
+ * window and dispatching events.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "tiku_reader_app_host.h"
 #include "tiku_reader_private.h"
 #include "tiku_app_resources.h"
@@ -11,6 +26,10 @@
 #include "tiku_work.h"
 #endif
 #include <stdlib.h>
+
+/*---------------------------------------------------------------------------*/
+/* PRIVATE TYPES                                                             */
+/*---------------------------------------------------------------------------*/
 
 /** @brief The running application: the desktop's calls and the window. */
 typedef struct {
@@ -22,6 +41,10 @@ typedef struct {
     int text_focus;
 #endif
 } reader_app_t;
+
+/*---------------------------------------------------------------------------*/
+/* FOCUS AND DOCUMENT SELECTION                                              */
+/*---------------------------------------------------------------------------*/
 
 #if TIKU_READER_BOARD
 /** @brief Report whether a Reader text field owns the board keyboard. */
@@ -54,6 +77,10 @@ static int open_path(void *ctx, const char *path)
     return a->services.open_path &&
            a->services.open_path(a->services.ctx, path);
 }
+
+/*---------------------------------------------------------------------------*/
+/* VIEWER LIFETIME                                                           */
+/*---------------------------------------------------------------------------*/
 
 void tiku_reader_app_stop(void *state)
 {

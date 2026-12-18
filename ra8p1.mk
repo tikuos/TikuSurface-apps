@@ -1,5 +1,17 @@
+#
+# Tiku Operating System v0.06
+# Simple. Persistent. Intelligent.
+# http://tiku-os.org
+#
 # Authors: Ambuj Varshney <ambuj@tiku-os.org>
+#
+# ra8p1.mk - EK-RA8P1 application packages
+#
+# Builds the four board packages with the exported SDK. When the firmware ELF
+# is available, the SDK checks each module against it.
+#
 # SPDX-License-Identifier: Apache-2.0
+
 # Include from the firmware build or run with make -f ra8p1.mk TSP_SDK=...
 TSP_RULES := $(lastword $(MAKEFILE_LIST))
 TSP_ROOT := $(dir $(TSP_RULES))

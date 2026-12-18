@@ -1,14 +1,36 @@
-/* tiku_reader_browser.c -- a document window's browser chrome: its icon
- * buttons and their tips, the Location field, which opens local files
- * only, and the Find bar's buttons.
+/*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * SPDX-License-Identifier: Apache-2.0 */
+ *
+ * tiku_reader_browser.c - Document navigation controls
+ *
+ * Draws the navigation buttons and location field and handles input to those
+ * controls.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "tiku_reader_private.h"
+
+/*---------------------------------------------------------------------------*/
+/* FORWARD DECLARATIONS                                                      */
+/*---------------------------------------------------------------------------*/
 
 static const char *document_tool_label(int id);
 static tiku_rect_t document_tip_rect(tiku_reader_help_window_t *c,
                                      int tool, tiku_rect_t content);
 static void document_location_open(tiku_reader_help_window_t *c);
+
+/*---------------------------------------------------------------------------*/
+/* FUNCTIONS                                                                 */
+/*---------------------------------------------------------------------------*/
 
 /** @brief A toolbar button drawn as its icon, lit under the pointer;
  *         @p label goes with it for narration. */

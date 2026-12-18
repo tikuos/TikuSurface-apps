@@ -1,6 +1,18 @@
 #!/usr/bin/env python3
+#
+# Tiku Operating System v0.06
+# Simple. Persistent. Intelligent.
+# http://tiku-os.org
+#
 # Authors: Ambuj Varshney <ambuj@tiku-os.org>
+#
+# package.py - TikuMarkup package builder
+#
+# Builds the Reader module and its manifest with the HTML interfaces supplied
+# by the Reader SDK.
+#
 # SPDX-License-Identifier: Apache-2.0
+
 """Build TikuMarkup with the Reader-enabled ESP32-P4X SDK."""
 import argparse
 import json

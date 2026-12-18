@@ -1,10 +1,24 @@
 /*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * calculator.h - Basic and Scientific Calculator application for TikuSurface.
+ *
+ * calculator.h - Calculator application descriptor
+ *
+ * Declares the entry that the desktop uses to open Calculator in its
+ * workspace.
+ *
  * SPDX-License-Identifier: Apache-2.0
  */
+
 #ifndef SURFACE_DESKTOP_CALCULATOR_H_
 #define SURFACE_DESKTOP_CALCULATOR_H_
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
 
 #include "tiku_app.h"
 

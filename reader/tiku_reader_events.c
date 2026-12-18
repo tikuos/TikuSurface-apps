@@ -1,11 +1,29 @@
-/* tiku_reader_events.c -- a viewer window's input and menus: commands from
- * buttons, menus and keys, the reading keys, and the pointer on the page
- * and its scrollbar.
+/*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * SPDX-License-Identifier: Apache-2.0 */
+ *
+ * tiku_reader_events.c - Reader command and input dispatch
+ *
+ * Handles menu choices, keyboard navigation and pointer events in the document
+ * and its controls.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "tiku_reader_private.h"
 
 static void invoke(tiku_reader_help_window_t *c, int command);
+
+/*---------------------------------------------------------------------------*/
+/* COMMANDS AND MENUS                                                        */
+/*---------------------------------------------------------------------------*/
 
 /** @brief What a command does, whether it was clicked or typed. */
 static void invoke(tiku_reader_help_window_t *c, int command)

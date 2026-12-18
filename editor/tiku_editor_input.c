@@ -1,9 +1,27 @@
-/* tiku_editor_input.c -- the Editor's input: the pointer and the keys,
- * the unsaved-changes question, the Find window's fields, and the
- * windows' close.
+/*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * SPDX-License-Identifier: Apache-2.0 */
+ *
+ * tiku_editor_input.c - Keyboard and pointer input for Editor
+ *
+ * Routes input to the document, dialog fields and controls. Pending edits can
+ * require confirmation before a document closes.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "tiku_editor_private.h"
+
+/*---------------------------------------------------------------------------*/
+/* FORWARD DECLARATIONS                                                      */
+/*---------------------------------------------------------------------------*/
 
 static int inside(tiku_rect_t r, int x, int y);
 static int scrollbar_press(tiku_scroll_t *bar, int length, int at);
@@ -17,7 +35,15 @@ static int view_key(edit_state_t *st, const tiku_event_t *e);
 static int answer_question(edit_state_t *st, const tiku_event_t *e);
 static int search_event(edit_state_t *st, const tiku_event_t *e);
 
+/*---------------------------------------------------------------------------*/
+/* STATIC DATA                                                               */
+/*---------------------------------------------------------------------------*/
+
 static const int tool_commands[] = {CMD_NEW, CMD_OPEN, CMD_SAVE, CMD_UNDO, CMD_REDO, CMD_FIND};
+
+/*---------------------------------------------------------------------------*/
+/* POINTER INPUT                                                             */
+/*---------------------------------------------------------------------------*/
 
 /** Whether @p x,@p y lies in @p r, its right and bottom edges excluded. */
 static int inside(tiku_rect_t r, int x, int y)
@@ -82,6 +108,10 @@ static int pointer_down(edit_state_t *st, const tiku_event_t *e)
 static void scroll_left(edit_state_t *st, int left)
 { tiku_codeview_scroll_to(st->view, tiku_codeview_top(st->view), left); }
 
+/*---------------------------------------------------------------------------*/
+/* KEYBOARD INPUT                                                            */
+/*---------------------------------------------------------------------------*/
+
 /** Whether @p e is a key the view edits by: text, Return, Tab, Backspace
  *  or Delete, pressed without Command. */
 static int edit_key(const tiku_event_t *e)
@@ -128,10 +158,16 @@ static int view_key(edit_state_t *st, const tiku_event_t *e)
     return taken;
 }
 
-/** Answer the unsaved-changes question from a key or a press: Discard
- *  runs the pending command; Save saves, through the file panel when the
- *  document has no name, then runs it; Cancel drops it.  @return 1 when
- *  the window is to close. */
+/*---------------------------------------------------------------------------*/
+/* DIALOGS AND WINDOW EVENTS                                                 */
+/*---------------------------------------------------------------------------*/
+
+/**
+ * @brief Resolve the pending command after an unsaved change.
+ * Discard continues, Cancel drops the command and Save continues after
+ * writing the file. An unnamed document opens the file panel first.
+ * @return 1 if the window should close.
+ */
 static int answer_question(edit_state_t *st, const tiku_event_t *e)
 {
     int at = -1;
@@ -237,10 +273,12 @@ static int search_event(edit_state_t *st, const tiku_event_t *e)
     return 1;
 }
 
-/** Route an event for the document window: a resize, the open question,
- *  the context menu, the Find window's fields and Command keys, the
- *  pointer, then keys for the document.  @return 1 when the window is to
- *  close. */
+/**
+ * @brief Dispatch a document window event.
+ * Handle resize, dialogs, menus and Find before passing pointer and
+ * keyboard input to the document.
+ * @return 1 if the window should close.
+ */
 static int document_event(edit_state_t *st, const tiku_event_t *e)
 {
     if (e->type == TIKU_EVENT_RESIZE) {

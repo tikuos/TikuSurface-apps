@@ -1,14 +1,32 @@
-/* tiku_reader_bookmarks.c -- bookmarks: a page and a block each, kept in
- * a small text file for each profile, or each help folder, and written only
- * when one is added or removed.
+/*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * SPDX-License-Identifier: Apache-2.0 */
+ *
+ * tiku_reader_bookmarks.c - Document bookmarks
+ *
+ * Records a page and block for each bookmark and restores the reading position
+ * when the user selects it.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "tiku_app_product.h"
 #include "tiku_reader_private.h"
 #include <errno.h>
 #if !TIKU_READER_BOARD
 #include <sys/file.h>
 #endif
+
+/*---------------------------------------------------------------------------*/
+/* FORWARD DECLARATIONS                                                      */
+/*---------------------------------------------------------------------------*/
 
 static const char *reader_bookmark_env(const tiku_reader_help_window_t *c);
 static int reader_bookmark_path(tiku_reader_help_window_t *c, char *out, size_t cap);
@@ -19,6 +37,10 @@ static int reader_bookmarks_read(tiku_reader_help_window_t *c,
                                  const char *path);
 static int reader_bookmarks_save(tiku_reader_help_window_t *c,
                                  const char *path);
+
+/*---------------------------------------------------------------------------*/
+/* BOOKMARK STORAGE                                                          */
+/*---------------------------------------------------------------------------*/
 
 /** @brief The variable that names this window's bookmark file. */
 static const char *reader_bookmark_env(const tiku_reader_help_window_t *c)

@@ -1,10 +1,29 @@
-/* tiku_reader_layout.c -- where a viewer window's parts go, for Help and
- * for a document window, and the page laid out for the room it has.
+/*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * SPDX-License-Identifier: Apache-2.0 */
+ *
+ * tiku_reader_layout.c - Reader window and page layout
+ *
+ * Computes the space available for the page after placing the toolbar and side
+ * panels. The page wraps to the resulting width.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "tiku_reader_private.h"
 
 static help_layout_t document_layout(tiku_reader_help_window_t *c, tiku_rect_t box);
+
+/*---------------------------------------------------------------------------*/
+/* PAGE GEOMETRY                                                             */
+/*---------------------------------------------------------------------------*/
 
 /** @brief Where the window's parts go in content @p c; the drawing and
  *         the hit testing both read it. */

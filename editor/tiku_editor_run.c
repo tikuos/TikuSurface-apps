@@ -1,9 +1,29 @@
-/* tiku_editor_run.c -- interpreter child process and captured output.
+/*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * SPDX-License-Identifier: Apache-2.0 */
+ *
+ * tiku_editor_run.c - BASIC program execution and output
+ *
+ * Collects interpreter output into lines for the output pane. The board build
+ * uses the job service supplied by TikuSurface.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "tiku_editor_private.h"
 
 static void out_line(edit_state_t *st, const char *line);
+
+/*---------------------------------------------------------------------------*/
+/* HOST INTERPRETER                                                          */
+/*---------------------------------------------------------------------------*/
 
 #ifndef TIKU_EDITOR_NATIVE_RUNNER
 int tiku_editor_runner_start(edit_state_t *st, const char *file)
@@ -77,6 +97,10 @@ void tiku_editor_runner_close(edit_state_t *st)
 
 #endif
 
+/*---------------------------------------------------------------------------*/
+/* PROGRAM OUTPUT                                                            */
+/*---------------------------------------------------------------------------*/
+
 /** @brief Append one finished line of the child's output to the pane. */
 static void
 out_line(edit_state_t *st, const char *line)
@@ -92,13 +116,9 @@ out_line(edit_state_t *st, const char *line)
 }
 
 /**
- * @brief Run the document with tiku-basic, the interpreter a board runs;
- *        tiku_editor_tick() reads its output from a pipe.
- *
- * tiku-basic reads a file, so the document is saved first, or written to
- * a scratch file in /tmp when it has no name.  The program's VFS sandbox
- * is the file's folder, so a program that writes /led writes beside its
- * source.
+ * @brief Run the saved document or a temporary copy of an unnamed draft.
+ * The host uses the source folder or /tmp as the interpreter VFS root.
+ * tiku_editor_tick() collects output from the pipe or the board job.
  */
 void
 tiku_editor_run_program(edit_state_t *st)

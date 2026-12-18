@@ -1,8 +1,22 @@
 /*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * test_calculator.c - host tests for Basic and Scientific Calculator app.
+ *
+ * test_calculator.c - Calculator host tests
+ *
+ * Exercises keypad and keyboard input, expression evaluation, scientific
+ * functions, memory and clipboard operations.
+ *
  * SPDX-License-Identifier: Apache-2.0
  */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "calculator.h"
 #include "tiku_gfx.h"
 #include <assert.h>
@@ -12,12 +26,22 @@
 #include <string.h>
 
 static void (*draw_cb)(void *, uint32_t, tiku_surface_t *);
+
+/*---------------------------------------------------------------------------*/
+/* PRIVATE STATE                                                             */
+/*---------------------------------------------------------------------------*/
+
 static void *draw_app;
 static int win_w, win_h;
 static int sizeable_called, menus_called, resize_called, redraws;
 static char clip_buf[64];
 static tiku_surface_t *surf;
 
+/*---------------------------------------------------------------------------*/
+/* TEST SUPPORT                                                              */
+/*---------------------------------------------------------------------------*/
+
+/** @brief Register the application paint callback with the test host. */
 static uint32_t host_open_drawn(void *ctx, const char *title, int w, int h,
                                 void (*draw)(void *, uint32_t, tiku_surface_t *),
                                 void *app)
@@ -33,6 +57,7 @@ static uint32_t host_open_drawn(void *ctx, const char *title, int w, int h,
     return 1u;
 }
 
+/** @brief Paint the window into the host's test surface. */
 static void host_redraw(void *ctx, uint32_t id)
 {
     (void)ctx;
@@ -41,6 +66,7 @@ static void host_redraw(void *ctx, uint32_t id)
     if (draw_cb && surf) draw_cb(draw_app, id, surf);
 }
 
+/** @brief Handle the application's request for a resizable window. */
 static int host_sizeable(void *ctx, uint32_t id)
 {
     (void)ctx;
@@ -49,6 +75,7 @@ static int host_sizeable(void *ctx, uint32_t id)
     return 1;
 }
 
+/** @brief Receive the size requested by the application. */
 static int host_resize(void *ctx, uint32_t id, int w, int h)
 {
     (void)ctx;
@@ -62,6 +89,7 @@ static int host_resize(void *ctx, uint32_t id, int w, int h)
     return 0;
 }
 
+/** @brief Receive the menus published for the test window. */
 static int host_menus(void *ctx, uint32_t id, const tiku_menuset_t *set)
 {
     (void)ctx;
@@ -70,6 +98,7 @@ static int host_menus(void *ctx, uint32_t id, const tiku_menuset_t *set)
     return 1;
 }
 
+/** @brief Capture text copied to the host clipboard. */
 static int host_clip_set(void *ctx, const char *text)
 {
     (void)ctx;
@@ -77,6 +106,7 @@ static int host_clip_set(void *ctx, const char *text)
     return 1;
 }
 
+/** @brief Return the text available for the application's paste command. */
 static const char *host_clip_text(void *ctx, unsigned *stamp)
 {
     (void)ctx;
@@ -84,6 +114,7 @@ static const char *host_clip_text(void *ctx, unsigned *stamp)
     return clip_buf;
 }
 
+/** @brief Send a press and release at the requested window position. */
 static void tap(void *app, int x, int y)
 {
     tiku_event_t d = { .type = TIKU_EVENT_POINTER_DOWN, .button = 1, .x = x, .y = y };
@@ -92,6 +123,7 @@ static void tap(void *app, int x, int y)
     assert(surface_calculator_app.event(app, &u) == 0);
 }
 
+/** @brief Deliver a key to the application through its event callback. */
 static void press_key(void *app, unsigned key, char ch)
 {
     tiku_event_t e = { .type = TIKU_EVENT_KEY_DOWN, .key = key };
@@ -99,6 +131,7 @@ static void press_key(void *app, unsigned key, char ch)
     assert(surface_calculator_app.event(app, &e) == 0);
 }
 
+/** @brief Enter a sequence of characters as individual key events. */
 static void type_str(void *app, const char *s)
 {
     while (*s) {
@@ -115,6 +148,7 @@ static const char *readout(void *app)
     return clip_buf;
 }
 
+/** @brief Check the displayed result within the specified tolerance. */
 static void assert_near(void *app, double expected, double tol)
 {
     const char *s = readout(app);
@@ -139,6 +173,10 @@ static void tap_cell(void *app, int scientific, int row, int col)
     int y = grid_y + row * (ch + 6);
     tap(app, x + cw / 2, y + ch / 2);
 }
+
+/*---------------------------------------------------------------------------*/
+/* TEST CASES                                                                */
+/*---------------------------------------------------------------------------*/
 
 int main(void)
 {

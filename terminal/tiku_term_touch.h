@@ -1,20 +1,43 @@
 /*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * tiku_term_touch.h - Terminal keyboard layout, drawing and pointer translation.
+ *
+ * tiku_term_touch.h - Terminal touch keyboard
+ *
+ * Places the keys, draws the selected keyboard page and translates a touch
+ * position into a Terminal input action.
+ *
  * SPDX-License-Identifier: Apache-2.0
  */
+
 #ifndef TIKU_TERM_TOUCH_H
 #define TIKU_TERM_TOUCH_H
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
 
 #include "tiku_app.h"
 #include "tiku_ui.h"
 #include "touch_key.h"
 #include <stdio.h>
 
+/*---------------------------------------------------------------------------*/
+/* TYPES                                                                     */
+/*---------------------------------------------------------------------------*/
+
 typedef struct { int visible, shift, symbols; } term_keys_t;
 enum { KEYBOARD_COMMAND = 0x7070, CHARACTER_KEYS = 40, EXTRA_KEYS = 7,
        KEY_ROWS = 5, KEY_HEIGHT = 28 };
 
+/*---------------------------------------------------------------------------*/
+/* TOUCH KEYBOARD                                                            */
+/*---------------------------------------------------------------------------*/
+
+/** @brief Append the keyboard command if the first menu has room. */
 static inline void term_keys_menu(tiku_menuset_t *set)
 {
     int i = set->menu[0].nitem;
@@ -27,6 +50,7 @@ static inline void term_keys_menu(tiku_menuset_t *set)
     }
 }
 
+/** @brief Map a key index to its row, column and the number of columns. */
 static inline void term_key_cell(int key, int *row, int *col, int *columns)
 {
     *row = key < CHARACTER_KEYS ? key / 10 : 4;
@@ -34,6 +58,7 @@ static inline void term_key_cell(int key, int *row, int *col, int *columns)
     *col = *row == 4 ? key - CHARACTER_KEYS : key % 10;
 }
 
+/** @brief Compute the bounds of a key on the bottom keyboard panel. */
 static inline tiku_rect_t term_key_rect(int key, int width, int height)
 {
     int row, col, columns;
@@ -43,6 +68,7 @@ static inline tiku_rect_t term_key_rect(int key, int width, int height)
                          (col + 1) * width / columns - left, KEY_HEIGHT};
 }
 
+/** @brief Draw the character page and the keyboard command row. */
 static inline void term_keys_paint(const term_keys_t *keys, tiku_surface_t *surface, tiku_rect_t content)
 {
     static const char *const labels[] = {"Shift", "Symbols", "Space", "Erase", "Enter", "^C", "Hide"};
@@ -62,6 +88,7 @@ static inline void term_keys_paint(const term_keys_t *keys, tiku_surface_t *surf
     }
 }
 
+/** @brief Return 1 for a key hit. Modifier taps update the keyboard state. */
 static inline int term_keys_hit(term_keys_t *keys, const tiku_event_t *event,
                                 int width, int height, tiku_event_t *out)
 {

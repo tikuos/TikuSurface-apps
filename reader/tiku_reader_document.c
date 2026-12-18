@@ -1,7 +1,22 @@
-/* tiku_reader_document.c -- a local document read whole and parsed into a
- * page whose tables start sized to it and grow as it fills them.
+/*
+ * Tiku Operating System v0.06
+ * Simple. Persistent. Intelligent.
+ * http://tiku-os.org
+ *
  * Authors: Ambuj Varshney <ambuj@tiku-os.org>
- * SPDX-License-Identifier: Apache-2.0 */
+ *
+ * tiku_reader_document.c - Local document loading and parsing
+ *
+ * Reads a file into memory and parses Markdown or HTML. The page tables grow
+ * as the parser adds content.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*---------------------------------------------------------------------------*/
+/* INCLUDES                                                                  */
+/*---------------------------------------------------------------------------*/
+
 #include "tiku_reader_document.h"
 #include <errno.h>
 #include <fcntl.h>
@@ -16,8 +31,16 @@
 
 static int reader_parse(tiku_doc_t *doc, const char *source, void *ctx);
 
+/*---------------------------------------------------------------------------*/
+/* PRIVATE STATE                                                             */
+/*---------------------------------------------------------------------------*/
+
 /** @brief The allocator in force: the C library's unless a test set one. */
 static tiku_reader_allocator_t hooks = { malloc, calloc };
+
+/*---------------------------------------------------------------------------*/
+/* FUNCTIONS                                                                 */
+/*---------------------------------------------------------------------------*/
 
 void tiku_reader_test_allocator(const tiku_reader_allocator_t *allocator)
 {
@@ -38,6 +61,10 @@ void *tiku_reader_calloc(size_t n, size_t size)
 {
     return hooks.calloc_fn(n, size);
 }
+
+/*---------------------------------------------------------------------------*/
+/* DOCUMENT PARSING                                                          */
+/*---------------------------------------------------------------------------*/
 
 int tiku_reader_markdown(const char *name)
 {
