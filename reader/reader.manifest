@@ -1,0 +1,10 @@
+version=1
+id=reader
+name=TikuMarkup
+module=reader.so
+category=documents
+icon=reader
+types=text/html,text/markdown
+startup=applications/builtin:reader
+help=apps/reader.html
+heap_bytes=3145728

@@ -1,0 +1,9 @@
+version=1
+id=org.tikuos.edit
+name=Editor
+module=editor.so
+category=documents
+icon=editor
+types=text/
+startup=apps/editor.so
+help=apps/editor.html
